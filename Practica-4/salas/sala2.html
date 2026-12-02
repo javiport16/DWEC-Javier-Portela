@@ -4,16 +4,44 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sala 2 | Escape Room</title>
-  <link rel="stylesheet" href="../css/estilos.css">
+  <link rel="stylesheet" href="../css/sala2.css">
   <script src="../js/sala2.js" defer></script>
 </head>
 <body>
   <main>
-    <h1>Sala 2</h1>
-    <p>Reto pendiente de implementar.</p>
-    <section id="reto" aria-label="Reto de la segunda sala"></section>
-    <p id="mensaje" role="status"></p>
-    <a href="../index.html">Volver al inicio</a>
+    <p class="etiqueta">ESCAPE ROOM · SALA 2 DE 3</p>
+    <h1>El archivo de los símbolos</h1>
+    <p>La puerta tiene un teclado y una inscripción. Busca las tarjetas escondidas en el archivo para descubrir el código.</p>
+    <section aria-labelledby="titulo-inscripcion">
+      <h2 id="titulo-inscripcion">La inscripción</h2>
+      <p>«Sol, luna y estrella abrirán el camino. Ordena sus tarjetas de menor a mayor posición y une sus cifras. Ignora los demás símbolos».</p>
+    </section>
+    <section aria-labelledby="titulo-archivo">
+      <h2 id="titulo-archivo">Registra el archivo</h2>
+      <div id="lugares" class="lugares"></div>
+      <h3>Tarjetas encontradas (<span id="total">0</span>/5)</h3>
+      <ul id="pistas"><li>Todavía no has encontrado ninguna tarjeta.</li></ul>
+      <p id="aviso" role="status" aria-live="polite"></p>
+    </section>
+    <section aria-labelledby="titulo-puerta">
+      <h2 id="titulo-puerta">Teclado de la puerta</h2>
+      <p id="estado">Estado: cerrada</p>
+      <form id="formulario" novalidate>
+        <label for="codigo">Código de tres cifras</label>
+        <div class="controles">
+          <input id="codigo" name="codigo" type="text" inputmode="numeric" maxlength="3" autocomplete="off" required aria-describedby="ayuda mensaje">
+          <button id="abrir" type="submit">Comprobar código</button>
+        </div>
+        <p id="ayuda">Encuentra primero las tres tarjetas de la inscripción.</p>
+      </form>
+      <p>Intentos válidos: <span id="intentos">0</span></p>
+      <p id="mensaje" role="status" aria-live="polite"></p>
+      <a id="siguiente" class="boton" href="sala3.html" hidden>Pasar a la sala 3</a>
+    </section>
+    <nav aria-label="Opciones de la sala">
+      <button id="reiniciar" class="secundario" type="button">Reiniciar sala</button>
+      <a href="../index.html">Volver al inicio</a>
+    </nav>
   </main>
 </body>
 </html>
