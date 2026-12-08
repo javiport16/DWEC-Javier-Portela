@@ -1,42 +1,63 @@
-# Escape Room — Unidad 4
+# Cuarto commit: sala 3
 
-Juego de escape con tres salas, realizado con HTML, CSS y JavaScript.
+Copia el contenido de `Practica-4` en tu carpeta existente del mismo nombre.
+Sustituye `salas/sala3.html` y `js/sala3.js`. Añade `css/sala3.css` y los dos
+archivos de `js/modulos`. Conserva los archivos de las salas anteriores.
+El ZIP no incluye `.git` ni crea un repositorio nuevo.
 
-## Estado inicial
+## Probar con Live Server
 
-Este primer commit contiene solamente la estructura del proyecto, las páginas
-base y estilos comunes. Los retos, el bloqueo de las salas y la lógica del
-juego están pendientes de implementar.
+Usa Live Server: los módulos necesitan servirse por HTTP, no abrirse como
+archivos con doble clic. Resuelve la sala 2 y pulsa su enlace a la sala 3.
 
-## Organización
+- Letras, vacío o menos de tres cifras: muestra un error sin sumar intentos.
+- `123`: suma un intento y mantiene la puerta cerrada.
+- `538`: abre la puerta y muestra el final del juego.
+- Reiniciar sala: cierra la puerta, oculta la victoria y pone los intentos a cero.
 
-- `index.html`: pantalla de inicio.
-- `salas/`: una página HTML por sala.
-- `css/estilos.css`: estilos comunes.
-- `js/sala1.js`, `js/sala2.js`, `js/sala3.js`: lógica de cada sala.
-- `js/modulos/`: futuros módulos de clases de la tercera sala.
-- `assets/img/`: imágenes del juego.
+Solución: pentágono = 5, triángulo = 3, octógono = 8.
 
-Los archivos `.gitkeep` permiten conservar las carpetas todavía vacías en Git.
+## Código que debes entender para el examen
 
-## Cómo abrirlo
+| Requisito | Implementación |
+| --- | --- |
+| Clase base | `Puerta` guarda el nombre y el estado de apertura |
+| Herencia | `PuertaSeguridad extends Puerta`; `super` reutiliza la clase base |
+| Propiedades privadas | `#abierta`, `#codigo`, `#intentos` |
+| Método privado | `#coincide` comprueba el código dentro de la clase |
+| Propiedad estática | `PuertaSeguridad.LONGITUD_CODIGO` |
+| Método estático | `PuertaSeguridad.esCodigoValido` valida el formato |
+| Módulos | Cada clase tiene su archivo con `export`; se carga mediante `import` |
+| Excepciones | `throw` y `try/catch` para entradas con formato incorrecto |
 
-Abre la carpeta con Visual Studio Code y sirve `index.html` con Live Server.
-Utiliza un servidor local para que los módulos JavaScript puedan cargarse.
-No requiere instalación de dependencias.
+Los getters permiten consultar estado e intentos. El método `abrir` de la
+subclase comprueba el código y después llama a `super.abrir()`. El reinicio
+también reutiliza el método de la clase base.
 
-## Requisitos pendientes del enunciado
+Los campos privados encapsulan el estado; no ocultan un secreto al usuario
+que inspeccione el código JavaScript descargado por el navegador.
 
-- Sala 1: objeto con propiedades de tipos simples, al menos una función y
-  objetos anidados; utilizar métodos de clonación de objetos.
-- Sala 2: al menos tres métodos de arrays, Map y Set para almacenar pistas,
-  operador spread, desestructuración y Array.from para convertir claves o
-  valores en un array.
-- Sala 3: clases con herencia, propiedades o métodos privados y estáticos;
-  guardar todas las clases en módulos e importarlas.
-- Controlar excepciones al menos una vez en alguna sala.
-- Permitir abrir las salas al resolver sus retos.
-- Subir el progreso real a GitHub: mínimo diez commits y al menos uno por
-  semana desde la publicación del enunciado.
+## Crear y subir el commit
 
-El desarrollo se hará de forma gradual para poder comprender y justificar el código.
+Desde la raíz de tu repositorio, verifica que `git branch --show-current`
+muestre `Practica-4`. Tras copiar y probar los archivos:
+
+```bash
+git add Practica-4/salas/sala3.html Practica-4/js/sala3.js Practica-4/css/sala3.css Practica-4/js/modulos/Puerta.js Practica-4/js/modulos/PuertaSeguridad.js
+git diff --cached --stat
+git commit -m "Sala 3: puerta de seguridad con herencia y modulos"
+git push origin Practica-4
+```
+
+El commit no viene creado: estos comandos lo crean en tu repositorio.
+
+## Estado del proyecto
+
+Esta entrega completa el reto de la tercera sala. Sigue pendiente integrar
+el guardado de progreso y bloquear la entrada directa por URL a salas que
+no se hayan desbloqueado. Recargar reinicia el estado de esta sala.
+También queda actualizar el texto inicial que dice que los retos no están
+implementados y revisar el juego completo. Son mejoras para futuros commits.
+
+El enunciado pide diez commits como mínimo: los commits antiguos de la
+práctica 3 que aparecen en el historial no demuestran avances de la práctica 4.
