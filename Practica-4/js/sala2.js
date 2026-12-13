@@ -1,3 +1,17 @@
+// Comprobar si se ha completado la primera sala
+function comprobarAcceso() {
+  if (sessionStorage.getItem("sala1Completada") !== "true") {
+    window.location.replace("sala1.html");
+    return false;
+  }
+
+  return true;
+}
+
+comprobarAcceso();
+
+window.addEventListener("pageshow", comprobarAcceso);
+
 const tarjetas = new Map([
   ["Cajón", { simbolo: "estrella", posicion: 3, cifra: "6" }],
   ["Estantería", { simbolo: "nube", posicion: 1, cifra: "9" }],
@@ -70,7 +84,7 @@ function buscarTarjeta(lugar, boton) {
   mostrarPistas();
 }
 
-// Crear los botones de los escondites
+// Crear los botones
 function crearBotones() {
   lugares.replaceChildren();
 
@@ -90,14 +104,14 @@ function crearBotones() {
   });
 }
 
-// Obtener las tarjetas necesarias para resolver el enigma
+// Obtener las tarjetas necesarias
 function obtenerTarjetasValidas() {
   return [...descubiertos]
     .map(lugar => tarjetas.get(lugar))
     .filter(tarjeta => simbolosNecesarios.includes(tarjeta.simbolo));
 }
 
-// Ordenar las tarjetas y calcular el codigo
+// Calcular el codigo
 function calcularCodigo(pistasValidas) {
   return [...pistasValidas]
     .sort((primera, segunda) => primera.posicion - segunda.posicion)
@@ -121,11 +135,11 @@ function obtenerPista(intentos) {
   return pistas[intentos - 1];
 }
 
-// Comprobar el codigo introducido
+// Comprobar el codigo
 formulario.addEventListener("submit", function (evento) {
   evento.preventDefault();
 
-  if (abierta) return;
+  if (!comprobarAcceso() || abierta) return;
 
   const codigo = entrada.value.trim();
 
@@ -156,6 +170,9 @@ formulario.addEventListener("submit", function (evento) {
   if (codigo === calcularCodigo(pistasValidas)) {
     abierta = true;
 
+    // Guardar el progreso de la segunda sala
+    sessionStorage.setItem("sala2Completada", "true");
+
     estado.textContent = "Estado: abierta";
     mensaje.textContent = "¡Código correcto! La puerta de la tercera sala está abierta.";
     mensaje.dataset.tipo = "exito";
@@ -167,7 +184,6 @@ formulario.addEventListener("submit", function (evento) {
     siguiente.focus();
 
   } else {
-    // Mostrar una pista dependiendo del numero de intentos
     const pista = obtenerPista(numeroIntentos);
 
     mensaje.textContent = "Código incorrecto. Pista: " + pista;
@@ -207,6 +223,5 @@ reiniciar.addEventListener("click", function () {
   lugares.querySelector("button").focus();
 });
 
-// Inicializar la sala
 crearBotones();
 mostrarPistas();

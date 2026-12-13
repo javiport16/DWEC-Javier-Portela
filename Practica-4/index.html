@@ -6,12 +6,70 @@
   <title>Escape Room</title>
   <link rel="stylesheet" href="css/estilos.css">
 </head>
+
 <body>
   <main>
     <h1>Escape Room</h1>
-    <p>Resuelve los retos de tres salas para escapar.</p>
-    <p>Proyecto en desarrollo: los retos todavía no están implementados.</p>
-    <a href="salas/sala1.html">Entrar en la primera sala</a>
+
+    <p>Resuelve los retos de las tres salas para conseguir escapar.</p>
+
+    <h2>Progreso de la partida</h2>
+
+    <p id="progreso"></p>
+
+    <a id="continuar" href="salas/sala1.html">
+      Empezar partida
+    </a>
+
+    <br><br>
+
+    <button id="nuevaPartida" type="button">
+      Nueva partida
+    </button>
   </main>
+
+  <script>
+    const progreso = document.getElementById("progreso");
+    const continuar = document.getElementById("continuar");
+    const nuevaPartida = document.getElementById("nuevaPartida");
+
+    function mostrarProgreso() {
+      const sala1 = sessionStorage.getItem("sala1Completada");
+      const sala2 = sessionStorage.getItem("sala2Completada");
+      const sala3 = sessionStorage.getItem("sala3Completada");
+
+      continuar.hidden = false;
+
+      if (sala1 === "true" && sala2 === "true" && sala3 === "true") {
+        progreso.textContent = "¡Has completado las tres salas!";
+        continuar.hidden = true;
+
+      } else if (sala1 === "true" && sala2 === "true") {
+        progreso.textContent = "Has completado 2 de 3 salas.";
+        continuar.textContent = "Continuar en la sala 3";
+        continuar.href = "salas/sala3.html";
+
+      } else if (sala1 === "true") {
+        progreso.textContent = "Has completado 1 de 3 salas.";
+        continuar.textContent = "Continuar en la sala 2";
+        continuar.href = "salas/sala2.html";
+
+      } else {
+        progreso.textContent = "Todavía no has completado ninguna sala.";
+        continuar.textContent = "Empezar partida";
+        continuar.href = "salas/sala1.html";
+      }
+    }
+
+    nuevaPartida.addEventListener("click", function () {
+      sessionStorage.removeItem("sala1Completada");
+      sessionStorage.removeItem("sala2Completada");
+      sessionStorage.removeItem("sala3Completada");
+
+      window.location.href = "salas/sala1.html";
+    });
+
+    window.addEventListener("pageshow", mostrarProgreso);
+  </script>
 </body>
 </html>

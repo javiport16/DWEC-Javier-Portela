@@ -2,14 +2,17 @@ const cajaInicial = {
   nombre: "Caja fuerte del despacho",
   abierta: false,
   intentos: 0,
+
   cerradura: {
     codigo: "472",
     longitud: 3
   },
+
   contenido: {
     nombre: "Llave de la segunda sala",
     recogido: false
   },
+
   comprobarCodigo: function (codigo) {
     return codigo === this.cerradura.codigo;
   }
@@ -24,7 +27,6 @@ function crearCaja() {
   return copia;
 }
 
-// Numero maximo de intentos
 const MAX_INTENTOS = 3;
 
 let caja = crearCaja();
@@ -41,13 +43,11 @@ const reiniciar = document.getElementById("reiniciar");
 formulario.addEventListener("submit", function (evento) {
   evento.preventDefault();
 
-  // Evitar nuevos intentos si esta abierta o bloqueada
   if (caja.abierta || caja.intentos >= MAX_INTENTOS) return;
 
   try {
     const codigo = entrada.value.trim();
 
-    // Comprobar que el codigo tiene tres cifras
     if (codigo.length !== caja.cerradura.longitud || !/^\d+$/.test(codigo)) {
       throw new Error("Introduce exactamente tres cifras del 0 al 9.");
     }
@@ -61,6 +61,9 @@ formulario.addEventListener("submit", function (evento) {
       caja.abierta = true;
       caja.contenido.recogido = true;
 
+      // Guardar el progreso de la primera sala
+      sessionStorage.setItem("sala1Completada", "true");
+
       estado.textContent = "Estado: abierta";
       mensaje.textContent = "¡Has encontrado la llave! Ya puedes pasar a la segunda sala.";
       mensaje.dataset.tipo = "exito";
@@ -72,14 +75,13 @@ formulario.addEventListener("submit", function (evento) {
       siguiente.focus();
 
     } else {
-      // Calcular los intentos restantes
       const restantes = MAX_INTENTOS - caja.intentos;
 
       mensaje.dataset.tipo = "error";
 
       if (restantes === 0) {
         estado.textContent = "Estado: bloqueada";
-        mensaje.textContent = "Has agotado los intentos. Reinicia la sala para volver a jugar.";
+        mensaje.textContent = "Has agotado los intentos. Reinicia la sala.";
 
         entrada.disabled = true;
         botonAbrir.disabled = true;
