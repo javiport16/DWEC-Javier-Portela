@@ -1,4 +1,3 @@
-// Map relaciona cada escondite con su tarjeta (objeto con tres propiedades).
 const tarjetas = new Map([
   ["Cajón", { simbolo: "estrella", posicion: 3, cifra: "6" }],
   ["Estantería", { simbolo: "nube", posicion: 1, cifra: "9" }],
@@ -8,8 +7,9 @@ const tarjetas = new Map([
 ]);
 
 const simbolosNecesarios = ["sol", "luna", "estrella"];
-// Set impide guardar dos veces el mismo escondite al pulsarlo de nuevo.
+
 const descubiertos = new Set();
+
 let abierta = false;
 let numeroIntentos = 0;
 
@@ -26,120 +26,187 @@ const mensaje = document.getElementById("mensaje");
 const siguiente = document.getElementById("siguiente");
 const reiniciar = document.getElementById("reiniciar");
 
+// Mostrar las tarjetas encontradas
 function mostrarPistas() {
   listaPistas.replaceChildren();
+
   total.textContent = descubiertos.size;
+
   if (descubiertos.size === 0) {
     const elemento = document.createElement("li");
+
     elemento.textContent = "Todavía no has encontrado ninguna tarjeta.";
+
     listaPistas.appendChild(elemento);
     return;
   }
-  // Spread convierte el Set en un array; map recupera las tarjetas del Map.
+
   const encontradas = [...descubiertos].map(lugar => tarjetas.get(lugar));
+
   encontradas.forEach(tarjeta => {
-    // Desestructuración de las propiedades del objeto.
     const { simbolo, posicion, cifra } = tarjeta;
+
     const elemento = document.createElement("li");
+
     elemento.textContent = `${simbolo}: posición ${posicion}, cifra ${cifra}`;
+
     listaPistas.appendChild(elemento);
   });
 }
 
+// Buscar una tarjeta
 function buscarTarjeta(lugar, boton) {
   if (descubiertos.has(lugar)) {
-    aviso.textContent = "Ya has registrado este lugar. La tarjeta no se repite.";
+    aviso.textContent = "Ya has registrado este lugar.";
     return;
   }
+
   descubiertos.add(lugar);
+
   boton.textContent = `${lugar} ✓`;
+
   aviso.textContent = `Has encontrado una tarjeta en: ${lugar}.`;
+
   mostrarPistas();
 }
 
+// Crear los botones de los escondites
 function crearBotones() {
   lugares.replaceChildren();
-  // Array.from convierte las claves del Map en un array de escondites.
+
   const escondites = Array.from(tarjetas.keys());
+
   escondites.forEach(lugar => {
     const boton = document.createElement("button");
+
     boton.type = "button";
     boton.textContent = lugar;
+
     boton.addEventListener("click", function () {
       buscarTarjeta(lugar, boton);
     });
+
     lugares.appendChild(boton);
   });
 }
 
+// Obtener las tarjetas necesarias para resolver el enigma
 function obtenerTarjetasValidas() {
   return [...descubiertos]
     .map(lugar => tarjetas.get(lugar))
     .filter(tarjeta => simbolosNecesarios.includes(tarjeta.simbolo));
 }
 
+// Ordenar las tarjetas y calcular el codigo
 function calcularCodigo(pistasValidas) {
-  // Copiamos el array con spread antes de ordenar: sort modifica su array.
   return [...pistasValidas]
     .sort((primera, segunda) => primera.posicion - segunda.posicion)
     .map(tarjeta => tarjeta.cifra)
     .join("");
 }
 
+// Sistema de pistas progresivas
+function obtenerPista(intentos) {
+  const pistas = [
+    "Recuerda que no todas las tarjetas son necesarias.",
+    "Los símbolos correctos son el sol, la luna y la estrella.",
+    "Ordena las tarjetas según su posición, no según su cifra.",
+    "La primera cifra del código es el 8."
+  ];
+
+  if (intentos >= pistas.length) {
+    return pistas[pistas.length - 1];
+  }
+
+  return pistas[intentos - 1];
+}
+
+// Comprobar el codigo introducido
 formulario.addEventListener("submit", function (evento) {
   evento.preventDefault();
+
   if (abierta) return;
+
   const codigo = entrada.value.trim();
+
   if (!/^\d{3}$/.test(codigo)) {
     mensaje.textContent = "Introduce exactamente tres cifras del 0 al 9.";
     mensaje.dataset.tipo = "error";
+
     entrada.setAttribute("aria-invalid", "true");
     entrada.focus();
+
     return;
   }
+
   entrada.removeAttribute("aria-invalid");
+
   const pistasValidas = obtenerTarjetasValidas();
+
   if (pistasValidas.length !== simbolosNecesarios.length) {
     mensaje.textContent = "Antes de abrir, encuentra las tarjetas de sol, luna y estrella.";
     mensaje.dataset.tipo = "error";
+
     return;
   }
+
   numeroIntentos++;
   intentos.textContent = numeroIntentos;
+
   if (codigo === calcularCodigo(pistasValidas)) {
     abierta = true;
+
     estado.textContent = "Estado: abierta";
     mensaje.textContent = "¡Código correcto! La puerta de la tercera sala está abierta.";
     mensaje.dataset.tipo = "exito";
+
     entrada.disabled = true;
     botonAbrir.disabled = true;
+
     siguiente.hidden = false;
     siguiente.focus();
+
   } else {
-    mensaje.textContent = "Código incorrecto. Ignora los símbolos sobrantes y revisa las posiciones.";
+    // Mostrar una pista dependiendo del numero de intentos
+    const pista = obtenerPista(numeroIntentos);
+
+    mensaje.textContent = "Código incorrecto. Pista: " + pista;
     mensaje.dataset.tipo = "error";
+
     entrada.select();
   }
 });
 
+// Reiniciar la sala
 reiniciar.addEventListener("click", function () {
   descubiertos.clear();
+
   abierta = false;
   numeroIntentos = 0;
+
   formulario.reset();
+
   entrada.disabled = false;
   entrada.removeAttribute("aria-invalid");
   botonAbrir.disabled = false;
+
   estado.textContent = "Estado: cerrada";
   intentos.textContent = "0";
+
   mensaje.textContent = "";
+
   delete mensaje.dataset.tipo;
+
   aviso.textContent = "Sala reiniciada. Busca otra vez las tarjetas.";
+
   siguiente.hidden = true;
+
   crearBotones();
   mostrarPistas();
+
   lugares.querySelector("button").focus();
 });
 
+// Inicializar la sala
 crearBotones();
 mostrarPistas();
