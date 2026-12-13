@@ -2,12 +2,12 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Escape Room</title>
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 
 <body>
+
   <main>
     <h1>Escape Room</h1>
 
@@ -17,50 +17,111 @@
 
     <p id="progreso"></p>
 
+    <progress id="barra" value="0" max="3"></progress>
+
+    <div class="salas">
+      <p id="sala1">Sala 1 - Disponible</p>
+      <p id="sala2">Sala 2 - Bloqueada</p>
+      <p id="sala3">Sala 3 - Bloqueada</p>
+    </div>
+
     <a id="continuar" href="salas/sala1.html">
       Empezar partida
     </a>
 
-    <br><br>
-
-    <button id="nuevaPartida" type="button">
+    <button id="nuevaPartida" hidden>
       Nueva partida
     </button>
+
   </main>
 
   <script>
     const progreso = document.getElementById("progreso");
     const continuar = document.getElementById("continuar");
     const nuevaPartida = document.getElementById("nuevaPartida");
+    const barra = document.getElementById("barra");
 
+    const sala1 = document.getElementById("sala1");
+    const sala2 = document.getElementById("sala2");
+    const sala3 = document.getElementById("sala3");
+
+    // Mostrar el progreso de la partida
     function mostrarProgreso() {
-      const sala1 = sessionStorage.getItem("sala1Completada");
-      const sala2 = sessionStorage.getItem("sala2Completada");
-      const sala3 = sessionStorage.getItem("sala3Completada");
+      const primera = sessionStorage.getItem("sala1Completada");
+      const segunda = sessionStorage.getItem("sala2Completada");
+      const tercera = sessionStorage.getItem("sala3Completada");
+
+      let completadas = 0;
+
+      if (primera === "true") {
+        completadas++;
+
+        sala1.textContent = "Sala 1 - Completada";
+        sala1.className = "completada";
+      } else {
+        sala1.textContent = "Sala 1 - Disponible";
+        sala1.className = "disponible";
+      }
+
+      if (primera === "true" && segunda === "true") {
+        completadas++;
+
+        sala2.textContent = "Sala 2 - Completada";
+        sala2.className = "completada";
+
+      } else if (primera === "true") {
+        sala2.textContent = "Sala 2 - Disponible";
+        sala2.className = "disponible";
+
+      } else {
+        sala2.textContent = "Sala 2 - Bloqueada";
+        sala2.className = "bloqueada";
+      }
+
+      if (completadas === 2 && tercera === "true") {
+        completadas++;
+
+        sala3.textContent = "Sala 3 - Completada";
+        sala3.className = "completada";
+
+      } else if (completadas === 2) {
+        sala3.textContent = "Sala 3 - Disponible";
+        sala3.className = "disponible";
+
+      } else {
+        sala3.textContent = "Sala 3 - Bloqueada";
+        sala3.className = "bloqueada";
+      }
+
+      // Actualizar la barra de progreso
+      barra.value = completadas;
+
+      progreso.textContent = "Salas completadas: " + completadas + " de 3";
 
       continuar.hidden = false;
+      nuevaPartida.hidden = false;
 
-      if (sala1 === "true" && sala2 === "true" && sala3 === "true") {
-        progreso.textContent = "¡Has completado las tres salas!";
-        continuar.hidden = true;
+      // Cambiar el enlace dependiendo del progreso
+      if (completadas === 0) {
+        continuar.textContent = "Empezar partida";
+        continuar.href = "salas/sala1.html";
+        nuevaPartida.hidden = true;
 
-      } else if (sala1 === "true" && sala2 === "true") {
-        progreso.textContent = "Has completado 2 de 3 salas.";
-        continuar.textContent = "Continuar en la sala 3";
-        continuar.href = "salas/sala3.html";
-
-      } else if (sala1 === "true") {
-        progreso.textContent = "Has completado 1 de 3 salas.";
+      } else if (completadas === 1) {
         continuar.textContent = "Continuar en la sala 2";
         continuar.href = "salas/sala2.html";
 
+      } else if (completadas === 2) {
+        continuar.textContent = "Continuar en la sala 3";
+        continuar.href = "salas/sala3.html";
+
       } else {
-        progreso.textContent = "Todavía no has completado ninguna sala.";
-        continuar.textContent = "Empezar partida";
-        continuar.href = "salas/sala1.html";
+        progreso.textContent = "¡Has conseguido escapar!";
+        continuar.hidden = true;
       }
     }
 
+    // Empezar una nueva partida
     nuevaPartida.addEventListener("click", function () {
       sessionStorage.removeItem("sala1Completada");
       sessionStorage.removeItem("sala2Completada");
@@ -70,6 +131,8 @@
     });
 
     window.addEventListener("pageshow", mostrarProgreso);
+
   </script>
+
 </body>
 </html>

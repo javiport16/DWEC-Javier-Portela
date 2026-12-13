@@ -1,24 +1,94 @@
-* {
-  box-sizing: border-box;
-}
-
 body {
-  margin: 0;
-  padding: 2rem;
+  background-color: #111b28;
+  color: white;
   font-family: Arial, sans-serif;
-  line-height: 1.6;
-  background-color: #f2f4f8;
-  color: #202938;
+  text-align: center;
 }
 
 main {
-  max-width: 48rem;
-  margin: 2rem auto;
-  padding: 2rem;
-  background-color: white;
-  border-radius: 0.5rem;
+  background-color: #1d2c3e;
+  width: 600px;
+  margin: 80px auto;
+  padding: 40px;
+  border-radius: 12px;
+  border: 1px solid #425368;
 }
 
-a {
-  color: #164db5;
+h1 {
+  color: #ebbf71;
+  font-size: 40px;
+}
+
+h2 {
+  margin-top: 30px;
+}
+
+p {
+  font-size: 17px;
+}
+
+/* Barra de progreso */
+
+progress {
+  width: 80%;
+  height: 25px;
+  accent-color: #4caf50;
+}
+
+/* Estado de las salas */
+
+.salas {
+  margin: 30px;
+}
+
+.salas p {
+  background-color: #111b28;
+  padding: 15px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.completada {
+  color: #81c784;
+}
+
+.disponible {
+  color: #ebbf71;
+}
+
+.bloqueada {
+  color: #ef9a9a;
+}
+
+/* Botones */
+
+a, button {
+  display: inline-block;
+  background-color: #ebbf71;
+  color: #111b28;
+  padding: 12px 20px;
+  margin: 10px;
+  border: none;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+a:hover, button:hover {
+  background-color: #d6a64f;
+}
+
+#nuevaPartida {
+  background-color: #425368;
+  color: white;
+}
+
+#nuevaPartida:hover {
+  background-color: #536b85;
+}
+
+[hidden] {
+  display: none;
 }
