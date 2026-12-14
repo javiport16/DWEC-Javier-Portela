@@ -1,16 +1,24 @@
 import { Puerta } from "./Puerta.js";
 
-// Hereda el nombre y el estado de apertura de Puerta.
+// extends establece la herencia. Esta puerta tiene el comportamiento
+// de Puerta y añade una cerradura con código y un contador.
 export class PuertaSeguridad extends Puerta {
+  // static pertenece a la clase. Se consulta como
+  // PuertaSeguridad.LONGITUD_CODIGO, incluso sin crear una puerta.
   static LONGITUD_CODIGO = 3;
+
+  // Cada instancia tiene su propio código y sus propios intentos.
   #codigo;
   #intentos = 0;
 
   constructor(nombre, codigo) {
+    // Ejecuta el constructor de Puerta para inicializar el nombre.
     super(nombre);
+
     if (!PuertaSeguridad.esCodigoValido(codigo)) {
-      throw new Error("El código de la puerta debe tener tres cifras.");
+      throw new Error("El código inicial debe tener tres cifras.");
     }
+
     this.#codigo = codigo;
   }
 
@@ -18,25 +26,30 @@ export class PuertaSeguridad extends Puerta {
     return this.#intentos;
   }
 
-  // Se llama sobre la clase, sin necesidad de crear una instancia.
   static esCodigoValido(codigo) {
     return typeof codigo === "string"
       && codigo.length === PuertaSeguridad.LONGITUD_CODIGO
       && /^\d+$/.test(codigo);
   }
 
+  // Método privado. Solo la propia clase realiza esta comparación.
   #coincide(codigo) {
     return codigo === this.#codigo;
   }
 
-  // Sobrescribe abrir: esta puerta exige un código antes de abrirse.
+  // Sobrescribe abrir() para exigir un código.
   abrir(codigo) {
     if (this.abierta) return true;
+
     if (!PuertaSeguridad.esCodigoValido(codigo)) {
-      throw new Error("Introduce exactamente tres cifras del 0 al 9.");
+      throw new Error("Introduce exactamente tres cifras.");
     }
+
     this.#intentos++;
+
     if (!this.#coincide(codigo)) return false;
+
+    // El código es correcto. Reutilizamos la apertura de la clase padre.
     super.abrir();
     return true;
   }

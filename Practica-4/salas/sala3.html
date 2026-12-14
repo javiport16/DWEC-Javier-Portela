@@ -2,48 +2,49 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sala 3 | Escape Room</title>
-  <link rel="stylesheet" href="../css/sala3.css">
+  <link rel="stylesheet" href="../css/estilos.css">
   <script type="module" src="../js/sala3.js"></script>
 </head>
 <body>
   <main>
-    <p class="etiqueta">ESCAPE ROOM · SALA 3 DE 3</p>
-    <h1>La puerta del guardián</h1>
-    <p>Solo queda una puerta entre tú y la salida. El guardián ha dejado tres figuras y una instrucción: cuenta sus lados.</p>
-    <section aria-labelledby="titulo-pistas">
-      <h2 id="titulo-pistas">Las figuras del guardián</h2>
-      <p>Forma un código de tres cifras siguiendo este orden:</p>
+    <h1>Sala 3 · La puerta del guardián</h1>
+
+    <section>
+      <h2>Las figuras del guardián</h2>
+      <p>Cada cifra es el número de lados de una figura. Sigue este orden.</p>
       <ol>
-        <li>El número de lados de un <strong>pentágono</strong>.</li>
-        <li>El número de lados de un <strong>triángulo</strong>.</li>
-        <li>El número de lados de un <strong>octógono</strong>.</li>
+        <li>Pentágono</li>
+        <li>Triángulo</li>
+        <li>Octógono</li>
       </ol>
     </section>
-    <section aria-labelledby="titulo-puerta">
-      <h2 id="titulo-puerta">Puerta de seguridad</h2>
+
+    <section>
+      <h2>Puerta de seguridad</h2>
       <p id="estado">Puerta de salida: cerrada</p>
+
       <form id="formulario" novalidate>
         <label for="codigo">Código de tres cifras</label>
-        <div class="controles">
-          <input id="codigo" name="codigo" type="text" inputmode="numeric" maxlength="3" autocomplete="off" required aria-describedby="ayuda mensaje">
-          <button id="abrir" type="submit">Abrir la salida</button>
-        </div>
-        <p id="ayuda">Escribe una cifra por figura, en el orden indicado.</p>
+        <input id="codigo" type="text" inputmode="numeric"
+               autocomplete="off" aria-describedby="mensaje">
+        <button id="abrir" type="submit">Abrir la salida</button>
       </form>
-      <p>Intentos válidos: <span id="intentos">0</span></p>
-      <p id="mensaje" role="status" aria-live="polite"></p>
+
+      <p>Intentos desde el último reinicio: <span id="intentos">0</span></p>
+      <p id="mensaje" role="status"></p>
     </section>
-    <section id="victoria" hidden tabindex="-1" aria-labelledby="titulo-victoria">
-      <h2 id="titulo-victoria">¡Has escapado!</h2>
-      <p>Has abierto la última puerta. El camino hacia el exterior está libre.</p>
-      <a href="../index.html">Volver al inicio</a>
+
+    <!-- tabindex permite llevar el foco aquí al ganar. -->
+    <section id="victoria" hidden tabindex="-1">
+      <h2>¡Has escapado!</h2>
+      <p>Intentos utilizados en cada sala durante esta partida</p>
+      <ul id="estadisticas"></ul>
+      <p id="totalIntentos"></p>
     </section>
-    <nav aria-label="Opciones de la sala">
-      <button id="reiniciar" class="secundario" type="button">Reiniciar sala</button>
-      <a href="../index.html">Volver al inicio</a>
-    </nav>
+
+    <button id="reiniciar" type="button">Reiniciar sala</button>
+    <a href="../index.html">Volver al inicio</a>
   </main>
 </body>
 </html>

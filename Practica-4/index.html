@@ -5,134 +5,101 @@
   <title>Escape Room</title>
   <link rel="stylesheet" href="css/estilos.css">
 </head>
-
 <body>
-
   <main>
     <h1>Escape Room</h1>
-
     <p>Resuelve los retos de las tres salas para conseguir escapar.</p>
 
     <h2>Progreso de la partida</h2>
-
     <p id="progreso"></p>
+    <progress id="barra" value="0" max="3" aria-label="Salas completadas"></progress>
 
-    <progress id="barra" value="0" max="3"></progress>
+    <!-- JavaScript escribe el estado de cada sala dentro de esta lista. -->
+    <ul id="salas" class="lista-salas"></ul>
 
-    <div class="salas">
-      <p id="sala1">Sala 1 - Disponible</p>
-      <p id="sala2">Sala 2 - Bloqueada</p>
-      <p id="sala3">Sala 3 - Bloqueada</p>
-    </div>
+    <!-- El enlace apunta a la primera sala pendiente. -->
+    <a id="continuar" class="boton" href="salas/sala1.html">Empezar partida</a>
+    <button id="nuevaPartida" type="button" hidden>Nueva partida</button>
 
-    <a id="continuar" href="salas/sala1.html">
-      Empezar partida
-    </a>
-
-    <button id="nuevaPartida" hidden>
-      Nueva partida
-    </button>
-
+    <section id="resumen" hidden>
+      <h2>Resumen final</h2>
+      <ul id="estadisticas"></ul>
+      <p id="totalIntentos"></p>
+    </section>
   </main>
 
-  <script>
+  <script type="module">
+    import {
+      estaCompletada,
+      borrarPartida,
+      mostrarResumen
+    } from "./js/modulos/partida.js";
+
+    const lista = document.getElementById("salas");
+    const barra = document.getElementById("barra");
     const progreso = document.getElementById("progreso");
     const continuar = document.getElementById("continuar");
     const nuevaPartida = document.getElementById("nuevaPartida");
-    const barra = document.getElementById("barra");
+    const resumen = document.getElementById("resumen");
 
-    const sala1 = document.getElementById("sala1");
-    const sala2 = document.getElementById("sala2");
-    const sala3 = document.getElementById("sala3");
-
-    // Mostrar el progreso de la partida
     function mostrarProgreso() {
-      const primera = sessionStorage.getItem("sala1Completada");
-      const segunda = sessionStorage.getItem("sala2Completada");
-      const tercera = sessionStorage.getItem("sala3Completada");
-
+      // Buscamos la primera sala pendiente siguiendo el orden del juego.
       let completadas = 0;
-
-      if (primera === "true") {
+      while (completadas < 3 && estaCompletada(completadas + 1)) {
         completadas++;
-
-        sala1.textContent = "Sala 1 - Completada";
-        sala1.className = "completada";
-      } else {
-        sala1.textContent = "Sala 1 - Disponible";
-        sala1.className = "disponible";
       }
 
-      if (primera === "true" && segunda === "true") {
-        completadas++;
+      // Vaciamos la lista para evitar duplicados al volver con el botón Atrás.
+      lista.replaceChildren();
 
-        sala2.textContent = "Sala 2 - Completada";
-        sala2.className = "completada";
+      for (let numero = 1; numero <= 3; numero++) {
+        const elemento = document.createElement("li");
+        let estado;
 
-      } else if (primera === "true") {
-        sala2.textContent = "Sala 2 - Disponible";
-        sala2.className = "disponible";
+        if (numero <= completadas) {
+          estado = "Completada";
+        } else if (numero === completadas + 1) {
+          estado = "Disponible";
+        } else {
+          estado = "Bloqueada";
+        }
 
-      } else {
-        sala2.textContent = "Sala 2 - Bloqueada";
-        sala2.className = "bloqueada";
+        elemento.textContent = `Sala ${numero} — ${estado}`;
+        elemento.className = estado.toLowerCase();
+        lista.appendChild(elemento);
       }
 
-      if (completadas === 2 && tercera === "true") {
-        completadas++;
-
-        sala3.textContent = "Sala 3 - Completada";
-        sala3.className = "completada";
-
-      } else if (completadas === 2) {
-        sala3.textContent = "Sala 3 - Disponible";
-        sala3.className = "disponible";
-
-      } else {
-        sala3.textContent = "Sala 3 - Bloqueada";
-        sala3.className = "bloqueada";
-      }
-
-      // Actualizar la barra de progreso
       barra.value = completadas;
+      progreso.textContent = `Salas completadas: ${completadas} de 3`;
 
-      progreso.textContent = "Salas completadas: " + completadas + " de 3";
+      const terminada = completadas === 3;
+      continuar.hidden = terminada;
+      nuevaPartida.hidden = completadas === 0;
+      resumen.hidden = !terminada;
 
-      continuar.hidden = false;
-      nuevaPartida.hidden = false;
-
-      // Cambiar el enlace dependiendo del progreso
-      if (completadas === 0) {
-        continuar.textContent = "Empezar partida";
-        continuar.href = "salas/sala1.html";
-        nuevaPartida.hidden = true;
-
-      } else if (completadas === 1) {
-        continuar.textContent = "Continuar en la sala 2";
-        continuar.href = "salas/sala2.html";
-
-      } else if (completadas === 2) {
-        continuar.textContent = "Continuar en la sala 3";
-        continuar.href = "salas/sala3.html";
-
-      } else {
+      if (terminada) {
         progreso.textContent = "¡Has conseguido escapar!";
-        continuar.hidden = true;
+        mostrarResumen(
+          document.getElementById("estadisticas"),
+          document.getElementById("totalIntentos")
+        );
+      } else {
+        const siguiente = completadas + 1;
+        continuar.href = `salas/sala${siguiente}.html`;
+        continuar.textContent = completadas === 0
+          ? "Empezar partida"
+          : `Continuar en la sala ${siguiente}`;
       }
     }
 
-    // Empezar una nueva partida
     nuevaPartida.addEventListener("click", function () {
-      sessionStorage.removeItem("sala1Completada");
-      sessionStorage.removeItem("sala2Completada");
-      sessionStorage.removeItem("sala3Completada");
-
+      borrarPartida();
       window.location.href = "salas/sala1.html";
     });
 
+    // pageshow también se ejecuta cuando el navegador recupera esta
+    // página de su historial. Así la portada vuelve a leer el progreso.
     window.addEventListener("pageshow", mostrarProgreso);
-
   </script>
-
 </body>
 </html>
