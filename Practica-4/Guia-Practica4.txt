@@ -1,0 +1,353 @@
+// ESCAPE ROOM · 30 CAMBIOS ADICIONALES DE EXAMEN
+// Método de estudio: lee el ENUNCIADO, tapa la solución y escribe tu versión.
+// assert.equal compara valores; assert.deepEqual compara estructuras.
+// Salas: 01–08 caja y copias; 09–14 desestructuración; 15–22 colecciones;
+// 23–27 clases; 28–30 módulos e integración. Los últimos combinan conceptos.
+
+import assert from "node:assert/strict";
+
+const seleccionado = process.argv[2] === undefined ? null : Number(process.argv[2]);
+if (seleccionado !== null &&
+    (!Number.isInteger(seleccionado) || seleccionado < 1 || seleccionado > 30)) {
+  throw new Error("Indica un número entero entre 1 y 30.");
+}
+let aprobados = 0;
+function ejercicio(numero, titulo, prueba) {
+  if (seleccionado !== null && seleccionado !== numero) return;
+  prueba();
+  aprobados++;
+  console.log("OK " + numero + " · " + titulo);
+}
+
+// Datos de partida nuevos para cada ejercicio, incluso si se ejecuta uno solo.
+function cajaNueva() {
+  return {
+    abierta: false,
+    cerradura: { codigo: "472", intentos: [] },
+    contenido: { llaves: [{ nombre: "cobre", usada: false }] },
+    comprobar(codigo) { return this.cerradura.codigo === codigo; }
+  };
+}
+function archivo() {
+  return new Map([
+    ["Cajón", { simbolo: "estrella", posicion: 3, cifra: "6" }],
+    ["Cuadro", { simbolo: "sol", posicion: 2, cifra: "2" }],
+    ["Escritorio", { simbolo: "luna", posicion: 1, cifra: "8" }],
+    ["Archivador", { simbolo: "rayo", posicion: 2, cifra: "4" }]
+  ]);
+}
+
+// 01 · ENUNCIADO: construye una segunda caja con historial independiente.
+// Comparte deliberadamente el contenido, que este cambio no modifica.
+ejercicio(1, "Copiar solo la rama del historial", () => {
+  const base = cajaNueva();
+  const otra = { ...base, cerradura: { ...base.cerradura, intentos: [] } };
+  otra.cerradura.intentos.push("111");
+  assert.deepEqual(base.cerradura.intentos, []);
+  assert.equal(base.contenido, otra.contenido);
+});
+
+// 02 · Marca la llave de cobre como usada en una copia. Conserva el método.
+ejercicio(2, "Copiar un array de objetos", () => {
+  const base = cajaNueva();
+  const llaves = base.contenido.llaves.map(llave => ({ ...llave, usada: true }));
+  const copia = { ...base, contenido: { ...base.contenido, llaves } };
+  assert.ok(copia.contenido.llaves[0].usada);
+  assert.equal(base.contenido.llaves[0].usada, false);
+  assert.ok(copia.comprobar("472"));
+});
+
+// 03 · Permite deshacer el último intento restaurando una instantánea.
+// Clona solo los datos que cambian durante el intento.
+ejercicio(3, "Deshacer una jugada", () => {
+  const caja = cajaNueva();
+  const anterior = structuredClone(caja.cerradura);
+  caja.cerradura.intentos.push("123");
+  caja.cerradura = anterior;
+  assert.deepEqual(caja.cerradura.intentos, []);
+  assert.ok(caja.comprobar("472"));
+});
+
+// 04 · Clona un inventario Map que contiene un Set de pistas por jugador.
+ejercicio(4, "Clonar Map y Set anidados", () => {
+  const inventario = new Map([["Ana", new Set(["sol"])]]);
+  const copia = structuredClone(inventario);
+  copia.get("Ana").add("luna");
+  assert.ok(copia.get("Ana") instanceof Set);
+  assert.deepEqual([...inventario.get("Ana")], ["sol"]);
+});
+
+// 05 · Haz que dos propiedades sigan apuntando a la misma llave tras clonar.
+ejercicio(5, "Mantener referencias compartidas dentro de la copia", () => {
+  const llave = { usada: false };
+  const copia = structuredClone({ premio: llave, salida: llave });
+  copia.premio.usada = true;
+  assert.equal(copia.premio, copia.salida);
+  assert.equal(copia.salida.usada, true);
+  assert.equal(llave.usada, false);
+});
+
+// 06 · Pasa comprobar como callback y evita que pierda el receptor this.
+ejercicio(6, "Usar el método de la caja como callback", () => {
+  const caja = cajaNueva();
+  const comprobar = caja.comprobar.bind(caja);
+  assert.deepEqual(["111", "472"].map(comprobar), [false, true]);
+});
+
+// 07 · Guarda los tres últimos códigos sin cambiar el historial completo.
+ejercicio(7, "Obtener los tres intentos más recientes", () => {
+  const historial = ["111", "222", "333", "472"];
+  const ultimos = historial.slice(-3);
+  assert.deepEqual(ultimos, ["222", "333", "472"]);
+  assert.equal(historial.length, 4);
+});
+
+// 08 · Reinicia el estado y conserva el código personalizado del jugador.
+ejercicio(8, "Reiniciar sin perder la configuración", () => {
+  const vieja = cajaNueva();
+  vieja.cerradura.codigo = "017";
+  vieja.cerradura.intentos.push("111");
+  vieja.abierta = true;
+  const nueva = cajaNueva();
+  nueva.cerradura.codigo = vieja.cerradura.codigo;
+  assert.ok(nueva.comprobar("017"));
+  assert.equal(nueva.abierta, false);
+  assert.deepEqual(nueva.cerradura.intentos, []);
+});
+
+// 09 · Extrae el nombre de la primera llave en una sola declaración.
+ejercicio(9, "Patrón con objeto, array y alias", () => {
+  const { contenido: { llaves: [{ nombre: premio }] } } = cajaNueva();
+  assert.equal(premio, "cobre");
+});
+
+// 10 · Separa la primera pista de todas las que todavía faltan.
+ejercicio(10, "Cabecera y resto del array", () => {
+  const [actual, ...pendientes] = ["sol", "luna", "estrella"];
+  assert.equal(actual, "sol");
+  assert.deepEqual(pendientes, ["luna", "estrella"]);
+});
+
+// 11 · Intercambia dos posiciones de una combinación sin variable auxiliar.
+ejercicio(11, "Intercambio con desestructuración", () => {
+  const cifras = ["2", "8", "6"];
+  [cifras[0], cifras[1]] = [cifras[1], cifras[0]];
+  assert.equal(cifras.join(""), "826");
+});
+
+// 12 · Genera una ficha pública sin incluir el código de la cerradura.
+ejercicio(12, "Excluir una propiedad mediante rest", () => {
+  const ficha = { lugar: "Archivo", codigo: "826", abierta: false };
+  const { codigo, ...publica } = ficha;
+  assert.deepEqual(publica, { lugar: "Archivo", abierta: false });
+  assert.equal(ficha.codigo, "826");
+});
+
+// 13 · Recibe opciones opcionales. Usa 3 intentos por defecto y respeta 0.
+ejercicio(13, "Valores por defecto en los parámetros", () => {
+  function limite({ maxIntentos = 3 } = {}) { return maxIntentos; }
+  assert.equal(limite(), 3);
+  assert.equal(limite({ maxIntentos: 0 }), 0);
+});
+
+// 14 · Lee una tarjeta que podría faltar. Devuelve un texto por defecto.
+ejercicio(14, "Desestructuración tras una búsqueda fallida", () => {
+  function leerSimbolo(lugar) {
+    const { simbolo = "desconocido" } = archivo().get(lugar) ?? {};
+    return simbolo;
+  }
+  assert.equal(leerSimbolo("Cuadro"), "sol");
+  assert.equal(leerSimbolo("Pasillo"), "desconocido");
+});
+
+// 15 · Indica qué símbolos obligatorios aún no se han descubierto.
+ejercicio(15, "Diferencia entre símbolos", () => {
+  const vistos = new Set(["luna", "rayo"]);
+  const faltan = ["sol", "luna", "estrella"].filter(s => !vistos.has(s));
+  assert.deepEqual(faltan, ["sol", "estrella"]);
+});
+
+// 16 · Une las pistas de dos jugadores conservando el orden de descubrimiento.
+ejercicio(16, "Unión de dos colecciones", () => {
+  const ana = new Set(["sol", "luna"]);
+  const leo = new Set(["luna", "estrella"]);
+  const equipo = new Set([...ana, ...leo]);
+  assert.deepEqual(Array.from(equipo), ["sol", "luna", "estrella"]);
+});
+
+// 17 · Obtén solo los lugares que han investigado los dos jugadores.
+ejercicio(17, "Intersección de escondites", () => {
+  const ana = new Set(["Cuadro", "Cajón"]);
+  const leo = new Set(["Archivador", "Cajón"]);
+  const comunes = new Set(Array.from(ana).filter(lugar => leo.has(lugar)));
+  assert.deepEqual([...comunes], ["Cajón"]);
+});
+
+// 18 · Cuenta cuántas veces se intentó cada código, incluidas repeticiones.
+ejercicio(18, "Map de frecuencias", () => {
+  const frecuencias = new Map();
+  for (const codigo of ["111", "826", "111"]) {
+    frecuencias.set(codigo, (frecuencias.get(codigo) ?? 0) + 1);
+  }
+  assert.equal(frecuencias.get("111"), 2);
+  assert.equal(frecuencias.get("826"), 1);
+});
+
+// 19 · Construye un índice por posición. Conserva los empates en arrays.
+ejercicio(19, "Agrupar sin sobrescribir claves repetidas", () => {
+  const grupos = new Map();
+  for (const [lugar, { posicion }] of archivo()) {
+    if (!grupos.has(posicion)) grupos.set(posicion, []);
+    grupos.get(posicion).push(lugar);
+  }
+  assert.deepEqual(grupos.get(2), ["Cuadro", "Archivador"]);
+});
+
+// 20 · Convierte las visitas a un texto JSON y recupera un Set al recargar.
+ejercicio(20, "Serializar las visitas para sessionStorage", () => {
+  const visitas = new Set(["Cajón", "Cuadro"]);
+  const texto = JSON.stringify(Array.from(visitas));
+  const recuperadas = new Set(JSON.parse(texto));
+  recuperadas.add("Cajón");
+  assert.equal(recuperadas.size, 2);
+  assert.ok(recuperadas.has("Cuadro"));
+});
+
+// 21 · Guarda las tarjetas como texto y recupera la búsqueda por lugar.
+ejercicio(21, "Reconstruir el Map desde JSON", () => {
+  const texto = JSON.stringify(Array.from(archivo().entries()));
+  const restauradas = new Map(JSON.parse(texto));
+  assert.equal(restauradas.get("Escritorio").cifra, "8");
+  assert.equal(restauradas.size, 4);
+});
+
+// 22 · Transforma cada entrada en una etiqueta usando Array.from con callback.
+ejercicio(22, "Formatear el inventario en una pasada", () => {
+  const etiquetas = Array.from(archivo(), ([lugar, { simbolo }]) => {
+    return lugar + " — " + simbolo;
+  });
+  assert.equal(etiquetas[0], "Cajón — estrella");
+  assert.equal(etiquetas.length, 4);
+});
+
+// 23 · Añade un getter de solo lectura para los intentos restantes.
+ejercicio(23, "Getter calculado", () => {
+  class Cerradura {
+    #fallos = 0;
+    get restantes() { return Math.max(0, 3 - this.#fallos); }
+    fallar() { if (this.restantes > 0) this.#fallos++; }
+  }
+  const puerta = new Cerradura();
+  for (let i = 0; i < 4; i++) puerta.fallar();
+  assert.equal(puerta.restantes, 0);
+});
+
+// 24 · Impide reducir el límite por debajo de los intentos ya utilizados.
+ejercicio(24, "Setter con una regla que depende del estado", () => {
+  class Reto {
+    #limite = 3;
+    #usados = 0;
+    probar() { if (this.#usados < this.#limite) this.#usados++; }
+    get limite() { return this.#limite; }
+    set limite(valor) {
+      if (!Number.isInteger(valor) || valor < this.#usados || valor < 1) {
+        throw new Error("Límite inválido");
+      }
+      this.#limite = valor;
+    }
+  }
+  const reto = new Reto();
+  reto.probar(); reto.probar();
+  assert.throws(() => { reto.limite = 1; });
+  assert.equal(reto.limite, 3);
+  reto.limite = 4;
+  assert.equal(reto.limite, 4);
+});
+
+// 25 · Cuenta cuántas puertas se han creado entre todas las instancias.
+ejercicio(25, "Contador estático privado", () => {
+  class Puerta {
+    static #creadas = 0;
+    constructor() { Puerta.#creadas++; }
+    static get creadas() { return Puerta.#creadas; }
+  }
+  new Puerta(); new Puerta();
+  assert.equal(Puerta.creadas, 2);
+});
+
+// 26 · Reutiliza el reinicio del padre y borra también la pista de la hija.
+ejercicio(26, "Extender el reinicio con super", () => {
+  class Puerta {
+    #abierta = false;
+    get abierta() { return this.#abierta; }
+    abrir() { this.#abierta = true; }
+    reiniciar() { this.#abierta = false; }
+  }
+  class PuertaConPista extends Puerta {
+    pistaVisible = false;
+    reiniciar() {
+      super.reiniciar();
+      this.pistaVisible = false;
+    }
+  }
+  const puerta = new PuertaConPista();
+  puerta.abrir(); puerta.pistaVisible = true;
+  puerta.reiniciar();
+  assert.equal(puerta.abierta, false);
+  assert.equal(puerta.pistaVisible, false);
+});
+
+// 27 · Fabrica una puerta desde una tarjeta usando un método estático.
+ejercicio(27, "Constructor alternativo", () => {
+  class Puerta {
+    #codigo;
+    constructor(codigo) { this.#codigo = codigo; }
+    acepta(valor) { return valor === this.#codigo; }
+    static desdeTarjeta({ cifra }) { return new Puerta(cifra.repeat(3)); }
+  }
+  const puerta = Puerta.desdeTarjeta(archivo().get("Cuadro"));
+  assert.ok(puerta.acepta("222"));
+  assert.equal(puerta.acepta("2"), false);
+});
+
+// 28 · Exporta un validador para compartirlo entre las salas 1 y 2.
+// En el juego: js/modulos/validacion.js. En js/sala1.js podrías escribir:
+// import { codigoValido as validarEntrada } from "./modulos/validacion.js";
+export function codigoValido(texto, longitud = 3) {
+  return typeof texto === "string" && texto.length === longitud && /^\d+$/.test(texto);
+}
+ejercicio(28, "Export con nombre y validador configurable", () => {
+  assert.ok(codigoValido("017"));
+  assert.ok(codigoValido("0017", 4));
+  assert.equal(codigoValido(17), false);
+  assert.equal(codigoValido("1a7"), false);
+});
+
+// 29 · Crea un módulo que exporte por defecto el cálculo del resumen.
+// En el juego: js/modulos/resumen.js. Importación sin llaves:
+// import resumir from "./modulos/resumen.js";
+// null indica que una sala de una partida antigua no guardó estadísticas.
+export default function resumir(resultados) {
+  if (resultados.some(({ intentos }) => intentos === null)) return null;
+  return resultados.reduce((total, { intentos }) => total + intentos, 0);
+}
+ejercicio(29, "Export por defecto para estadísticas", () => {
+  assert.equal(resumir([{ intentos: 2 }, { intentos: 3 }, { intentos: 1 }]), 6);
+  assert.equal(resumir([{ intentos: null }]), null);
+});
+
+// 30 · Exporta la selección de la siguiente sala como función pura.
+// Recibe los números completados y devuelve la primera sala pendiente.
+// Esto permite probar la regla sin abrir el navegador ni usar sessionStorage.
+// En js/inicio.js: import { siguienteSala } from "./modulos/progreso.js";
+export function siguienteSala(completadas) {
+  return [1, 2, 3].find(numero => !completadas.has(numero)) ?? null;
+}
+ejercicio(30, "Extraer y probar la navegación de la partida", () => {
+  assert.equal(siguienteSala(new Set()), 1);
+  assert.equal(siguienteSala(new Set([1, 3])), 2);
+  assert.equal(siguienteSala(new Set([1, 2, 3])), null);
+});
+
+console.log("Ejercicios comprobados: " + aprobados);
+
